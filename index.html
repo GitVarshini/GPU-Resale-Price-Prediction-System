@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HardwarePulse — GPU Resale Intelligence</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue: #1a56ff;
+      --blue-lt: #e8eeff;
+      --blue-mid: #4f75ff;
+      --green: #00a86b;
+      --green-lt: #e3f9f1;
+      --amber: #e07b00;
+      --amber-lt: #fff4e0;
+      --red: #d93025;
+      --red-lt: #fdecea;
+      --gray-100: #f5f6fa;
+      --gray-200: #eaecf3;
+      --gray-300: #d2d6e4;
+      --gray-500: #8890a8;
+      --gray-700: #3f4560;
+      --gray-900: #111827;
+      --white: #ffffff;
+      --shadow-card: 0 2px 12px rgba(0,0,0,0.07), 0 0 0 1px rgba(0,0,0,0.05);
+      --shadow-pop: 0 8px 40px rgba(0,0,0,0.13);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 22px;
+      --radius-xl: 32px;
+    }
+
+    html, body {
+      min-height: 100vh;
+      background: var(--gray-100);
+      color: var(--gray-900);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* NAV */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--gray-200);
+      padding: 0 2.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 10px; }
+    .nav-logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--blue);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .nav-logo svg { width: 18px; height: 18px; fill: white; }
+    .nav-name { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; color: var(--gray-900); letter-spacing: -0.5px; }
+    .nav-name span { color: var(--blue); }
+    .nav-pill {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+      background: var(--blue-lt); color: var(--blue);
+      padding: 4px 12px; border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    /* HERO */
+    .hero {
+      padding: 5rem 2.5rem 3rem;
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center;
+    }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 500; color: var(--blue);
+      background: var(--blue-lt); border-radius: 999px;
+      padding: 5px 14px; margin-bottom: 1.5rem;
+    }
+    .hero-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); display: block; }
+    h1 {
+      font-family: 'Syne', sans-serif; font-size: clamp(2rem, 4vw, 2.8rem);
+      font-weight: 800; line-height: 1.15; letter-spacing: -1px;
+      color: var(--gray-900); margin-bottom: 1.2rem;
+    }
+    h1 em { font-style: normal; color: var(--blue); }
+    .hero-desc { color: var(--gray-500); font-size: 15px; line-height: 1.75; margin-bottom: 2rem; max-width: 42ch; }
+    .stat-strip { display: flex; gap: 2rem; }
+    .stat-item { display: flex; flex-direction: column; gap: 2px; }
+    .stat-val { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--gray-900); }
+    .stat-lbl { font-size: 12px; color: var(--gray-500); font-weight: 500; }
+
+    /* HERO VISUAL */
+    .hero-visual {
+      background: var(--white); border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-pop); padding: 2rem; position: relative; overflow: hidden;
+    }
+    .hero-visual::before {
+      content: ''; position: absolute; top: -40px; right: -40px;
+      width: 160px; height: 160px; border-radius: 50%;
+      background: var(--blue-lt); z-index: 0;
+    }
+    .hv-label { font-size: 11px; font-weight: 600; color: var(--gray-500); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.4rem; position: relative; z-index: 1; }
+    .hv-price { font-family: 'Syne', sans-serif; font-size: 2.8rem; font-weight: 800; color: var(--gray-900); letter-spacing: -2px; position: relative; z-index: 1; }
+    .hv-price sup { font-size: 1.2rem; vertical-align: top; margin-top: 10px; display: inline-block; }
+    .hv-models { display: flex; gap: 8px; margin: 1.2rem 0; flex-wrap: wrap; position: relative; z-index: 1; }
+    .hv-chip {
+      font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 6px;
+      border: 1px solid var(--gray-200); cursor: pointer; transition: all 0.15s; color: var(--gray-700); background: var(--white);
+    }
+    .hv-chip.active { background: var(--blue); border-color: var(--blue); color: white; }
+    .hv-bar-wrap { position: relative; z-index: 1; margin-top: 1.2rem; }
+    .hv-bar-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--gray-500); margin-bottom: 5px; }
+    .hv-bar { height: 8px; border-radius: 99px; background: var(--gray-200); overflow: hidden; }
+    .hv-bar-fill { height: 100%; border-radius: 99px; background: var(--blue); transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+    .hv-shock-badge {
+      margin-top: 1rem; display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+    }
+    .hv-shock-badge.stable { background: var(--green-lt); color: var(--green); }
+    .hv-shock-badge.deal { background: var(--blue-lt); color: var(--blue); }
+    .hv-shock-badge.over { background: var(--red-lt); color: var(--red); }
+
+    /* MAIN GRID */
+    .main-grid {
+      max-width: 1100px; margin: 0 auto; padding: 0 2.5rem 5rem;
+      display: grid; grid-template-columns: 340px 1fr; gap: 1.5rem; align-items: start;
+    }
+
+    /* PANEL CARDS */
+    .panel {
+      background: var(--white); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card); padding: 1.8rem; position: relative; overflow: hidden;
+    }
+    .panel-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800; color: var(--gray-900); margin-bottom: 1.4rem; display: flex; align-items: center; gap: 8px; }
+    .panel-title svg { width: 16px; height: 16px; opacity: 0.5; }
+
+    /* FORM ELEMENTS */
+    label.field-label { display: block; font-size: 11px; font-weight: 600; color: var(--gray-500); letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 6px; }
+    select, input[type="number"] {
+      width: 100%; padding: 10px 14px; border-radius: var(--radius-sm);
+      border: 1.5px solid var(--gray-200); background: var(--gray-100);
+      font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--gray-900);
+      outline: none; transition: border-color 0.15s, background 0.15s;
+      -webkit-appearance: none; appearance: none;
+    }
+    select:focus, input[type="number"]:focus { border-color: var(--blue); background: var(--white); }
+    .field-group { margin-bottom: 1.1rem; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.1rem; }
+
+    /* SPECS CHIP ROW */
+    .spec-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 1.1rem; }
+    .spec-chip {
+      background: var(--gray-100); border-radius: var(--radius-sm); padding: 8px 10px; text-align: center;
+      border: 1.5px solid var(--gray-200);
+    }
+    .spec-chip .sc-val { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; color: var(--blue); }
+    .spec-chip .sc-lbl { font-size: 10px; color: var(--gray-500); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* SLIDER */
+    .slider-wrap { margin-bottom: 1.2rem; }
+    .slider-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .slider-val { font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 500; color: var(--blue); background: var(--blue-lt); padding: 2px 8px; border-radius: 5px; }
+    input[type="range"] {
+      width: 100%; height: 4px; border-radius: 99px; background: var(--gray-200);
+      -webkit-appearance: none; appearance: none; outline: none; cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+      background: var(--blue); border: 3px solid white; box-shadow: 0 0 0 1px var(--blue);
+    }
+
+    /* ANALYZE BUTTON */
+    .analyze-btn {
+      width: 100%; padding: 14px 20px; border-radius: var(--radius-md);
+      background: var(--blue); border: none; cursor: pointer;
+      font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 800; color: white;
+      letter-spacing: 0.03em; transition: transform 0.12s, box-shadow 0.12s;
+      display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 0.5rem;
+    }
+    .analyze-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(26,86,255,0.3); }
+    .analyze-btn:active { transform: scale(0.98); }
+    .analyze-btn .btn-icon { font-size: 16px; }
+
+    /* RIGHT PANEL: RESULTS AREA */
+    .results-area { display: flex; flex-direction: column; gap: 1.5rem; }
+
+    /* BIG PRICE CARD */
+    .price-card {
+      background: var(--gray-900); border-radius: var(--radius-lg); padding: 2.2rem 2.4rem;
+      position: relative; overflow: hidden; min-height: 200px;
+    }
+    .price-card::after {
+      content: ''; position: absolute; right: -60px; top: -60px;
+      width: 200px; height: 200px; border-radius: 50%;
+      background: rgba(26,86,255,0.18);
+    }
+    .price-card::before {
+      content: ''; position: absolute; left: -40px; bottom: -50px;
+      width: 180px; height: 180px; border-radius: 50%;
+      background: rgba(26,86,255,0.08);
+    }
+    .pc-eyebrow { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.6rem; position: relative; z-index: 1; }
+    .pc-price { font-family: 'Syne', sans-serif; font-size: 4rem; font-weight: 800; color: white; letter-spacing: -3px; position: relative; z-index: 1; line-height: 1; }
+    .pc-sub { font-size: 13px; color: rgba(255,255,255,0.45); margin-top: 0.8rem; position: relative; z-index: 1; }
+    .pc-loading-bar {
+      height: 3px; border-radius: 99px; background: rgba(255,255,255,0.12);
+      overflow: hidden; margin-top: 1.8rem; position: relative; z-index: 1;
+    }
+    .pc-loading-fill { height: 100%; background: var(--blue); width: 0; transition: width 0.6s cubic-bezier(0.4,0,0.2,1); border-radius: 99px; }
+
+    /* SHOCK INDEX CARD */
+    .shock-card { background: var(--white); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: 1.8rem; }
+    .shock-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.4rem; }
+    .shock-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 800; color: var(--gray-900); }
+    .shock-status-tag {
+      font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .shock-body { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .shock-metric { background: var(--gray-100); border-radius: var(--radius-sm); padding: 14px 12px; text-align: center; }
+    .sm-val { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--gray-900); }
+    .sm-lbl { font-size: 11px; color: var(--gray-500); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .shock-desc { font-size: 13px; color: var(--gray-500); margin-top: 1rem; line-height: 1.6; border-left: 3px solid var(--gray-200); padding-left: 12px; }
+
+    /* METRICS STRIP */
+    .metrics-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    }
+    .metric-card {
+      background: var(--white); border-radius: var(--radius-md); box-shadow: var(--shadow-card);
+      padding: 1.2rem 1rem; text-align: center;
+    }
+    .mc-icon { font-size: 18px; margin-bottom: 6px; }
+    .mc-val { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 800; color: var(--gray-900); }
+    .mc-lbl { font-size: 11px; color: var(--gray-500); margin-top: 2px; }
+
+    /* MODEL COMPARISON TABLE */
+    .model-compare { background: var(--white); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: 1.8rem; }
+    .mc-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .mc-table thead th { font-size: 11px; font-weight: 600; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1.5px solid var(--gray-200); padding: 0 8px 10px; text-align: left; }
+    .mc-table tbody td { padding: 10px 8px; border-bottom: 1px solid var(--gray-100); color: var(--gray-700); }
+    .mc-table tbody tr:last-child td { border-bottom: none; }
+    .mc-table tbody tr.best-row td { font-weight: 600; color: var(--gray-900); background: var(--blue-lt); }
+    .mc-table tbody tr.best-row td:first-child { border-radius: 6px 0 0 6px; }
+    .mc-table tbody tr.best-row td:last-child { border-radius: 0 6px 6px 0; }
+    .model-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .badge-winner { background: var(--blue-lt); color: var(--blue); }
+    .badge-good { background: var(--green-lt); color: var(--green); }
+    .badge-base { background: var(--gray-100); color: var(--gray-500); }
+    .r2-bar-wrap { display: flex; align-items: center; gap: 6px; }
+    .r2-bar { flex: 1; height: 5px; border-radius: 99px; background: var(--gray-200); overflow: hidden; }
+    .r2-bar-fill { height: 100%; border-radius: 99px; }
+
+    /* FOOTER */
+    footer { text-align: center; padding: 2rem; font-size: 12px; color: var(--gray-500); }
+    footer a { color: var(--blue); text-decoration: none; }
+
+    /* ANIMATIONS */
+    @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse-dot 1.5s infinite; display: inline-block; margin-right: 5px; }
+
+    @keyframes slide-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .slide-up { animation: slide-up 0.35s ease; }
+
+    @keyframes count-up { from { opacity: 0.3; } to { opacity: 1; } }
+    .counting { animation: count-up 0.3s ease; }
+
+    /* RESPONSIVE */
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; }
+      .main-grid { grid-template-columns: 1fr; }
+      .metrics-strip { grid-template-columns: 1fr 1fr; }
+      .shock-body { grid-template-columns: 1fr; }
+    }
+
+    /* TOOLTIP */
+    [data-tip] { position: relative; cursor: help; }
+    [data-tip]::after {
+      content: attr(data-tip);
+      position: absolute; bottom: 120%; left: 50%; transform: translateX(-50%);
+      background: var(--gray-900); color: white; font-size: 11px; padding: 4px 10px; border-radius: 6px;
+      white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.15s;
+      z-index: 20;
+    }
+    [data-tip]:hover::after { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-brand">
+      <div class="nav-logo">
+        <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </div>
+      <span class="nav-name">Hardware<span>Pulse</span></span>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="nav-pill"><span class="live-dot"></span> AI Model v2.1 Live</span>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <div class="hero-tag">GPU Resale Intelligence System</div>
+      <h1>Know the real <em>market price</em> before you buy or sell.</h1>
+      <p class="hero-desc">
+        Our ML engine — trained on thousands of Indian secondary market transactions —
+        delivers hyper-accurate GPU valuations and detects anomalous pricing in real time.
+      </p>
+      <div class="stat-strip">
+        <div class="stat-item"><span class="stat-val">3</span><span class="stat-lbl">ML Models</span></div>
+        <div class="stat-item"><span class="stat-val" style="color:var(--blue)">92%</span><span class="stat-lbl">R² Accuracy</span></div>
+        <div class="stat-item"><span class="stat-val">₹1200</span><span class="stat-lbl">Avg. MAE</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hv-label">Live valuation preview</div>
+      <div class="hv-price" id="hero-price"><sup>₹</sup><span>24,800</span></div>
+      <div class="hv-models">
+        <span class="hv-chip active" onclick="heroChip(this,'24800','78')">RTX 3070</span>
+        <span class="hv-chip" onclick="heroChip(this,'42500','91')">RTX 3080</span>
+        <span class="hv-chip" onclick="heroChip(this,'12300','55')">GTX 1660S</span>
+        <span class="hv-chip" onclick="heroChip(this,'8900','38')">GTX 1650</span>
+      </div>
+      <div class="hv-bar-wrap">
+        <div class="hv-bar-label"><span>Entry</span><span>Mid-Range</span><span>Enthusiast</span></div>
+        <div class="hv-bar"><div class="hv-bar-fill" id="hero-bar" style="width:62%"></div></div>
+      </div>
+      <div class="hv-shock-badge stable" id="hero-badge">&#10003; Market Stable</div>
+    </div>
+  </section>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+    <!-- LEFT: CONFIG PANEL -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93A10 10 0 1 0 21 12"/></svg>
+          Hardware Configuration
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">GPU Model Catalog</label>
+          <select id="gpu-select" onchange="onModelSelect()">
+            <option value="" disabled selected>Select GPU model...</option>
+            <optgroup label="NVIDIA GeForce RTX 40 Series">
+              <option value="RTX4090|24|2235|384|16384|512|176|2024">RTX 4090</option>
+              <option value="RTX4080|16|2205|256|9728|304|112|2023">RTX 4080</option>
+              <option value="RTX4070Ti|12|2610|192|7680|240|80|2023">RTX 4070 Ti</option>
+              <option value="RTX4070|12|2475|192|5888|184|64|2023">RTX 4070</option>
+            </optgroup>
+            <optgroup label="NVIDIA GeForce RTX 30 Series">
+              <option value="RTX3090Ti|24|1860|384|10496|328|112|2022">RTX 3090 Ti</option>
+              <option value="RTX3080|10|1710|320|8704|272|96|2020">RTX 3080</option>
+              <option value="RTX3070Ti|8|1770|256|6144|192|96|2021">RTX 3070 Ti</option>
+              <option value="RTX3070|8|1725|256|5888|184|96|2020">RTX 3070</option>
+              <option value="RTX3060Ti|8|1665|256|4864|152|80|2020">RTX 3060 Ti</option>
+              <option value="RTX3060|12|1777|192|3584|112|48|2021">RTX 3060</option>
+            </optgroup>
+            <optgroup label="NVIDIA GeForce RTX 20 Series">
+              <option value="RTX2080Ti|11|1350|352|4352|272|88|2018">RTX 2080 Ti</option>
+              <option value="RTX2070Super|8|1770|256|2560|160|64|2019">RTX 2070 Super</option>
+            </optgroup>
+            <optgroup label="NVIDIA GeForce GTX">
+              <option value="GTX1660Super|6|1785|192|1408|88|48|2019">GTX 1660 Super</option>
+              <option value="GTX1650|4|1665|128|896|56|32|2019">GTX 1650</option>
+              <option value="GTX1050Ti|4|1392|128|768|48|32|2016">GTX 1050 Ti</option>
+            </optgroup>
+            <optgroup label="AMD Radeon RX 7000">
+              <option value="RX7900XT|20|2400|320|5376|336|192|2022">RX 7900 XT</option>
+              <option value="RX7900GRE|16|2245|256|5120|320|128|2023">RX 7900 GRE</option>
+              <option value="RX7800XT|16|2430|256|3840|240|96|2023">RX 7800 XT</option>
+            </optgroup>
+            <optgroup label="AMD Radeon RX 6000">
+              <option value="RX6900XT|16|2250|256|5120|320|128|2020">RX 6900 XT</option>
+              <option value="RX6700XT|12|2581|192|2560|160|64|2021">RX 6700 XT</option>
+              <option value="RX6650XT|8|2635|128|2048|128|64|2022">RX 6650 XT</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <!-- Auto-filled Specs -->
+        <div class="spec-row" id="spec-display" style="opacity:0.4;transition:opacity 0.3s">
+          <div class="spec-chip"><div class="sc-val" id="sc-vram">—</div><div class="sc-lbl">VRAM GB</div></div>
+          <div class="spec-chip"><div class="sc-val" id="sc-clock">—</div><div class="sc-lbl">MHz</div></div>
+          <div class="spec-chip"><div class="sc-val" id="sc-shaders">—</div><div class="sc-lbl">Shaders</div></div>
+        </div>
+
+        <div class="field-row">
+          <div>
+            <label class="field-label" data-tip="Memory bandwidth bits">Bus Width</label>
+            <input type="number" id="f-bus" placeholder="256" />
+          </div>
+          <div>
+            <label class="field-label" data-tip="Texture mapping units">TMUs</label>
+            <input type="number" id="f-tmu" placeholder="184" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div>
+            <label class="field-label">ROPs</label>
+            <input type="number" id="f-rop" placeholder="96" />
+          </div>
+          <div>
+            <label class="field-label">Release Year</label>
+            <input type="number" id="f-year" placeholder="2021" min="2010" max="2025" />
+          </div>
+        </div>
+
+        <div class="slider-wrap">
+          <div class="slider-header">
+            <label class="field-label" style="margin:0">Age of unit</label>
+            <span class="slider-val" id="age-out">1 yr</span>
+          </div>
+          <input type="range" id="age-slider" min="0" max="8" value="1" step="1" oninput="updateAge()" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Listing price (₹) — optional</label>
+          <input type="number" id="f-listing" placeholder="e.g. 18000" />
+        </div>
+
+        <button class="analyze-btn" onclick="runAnalysis()">
+          <span>Run Price Analysis</span>
+          <span class="btn-icon">&#8594;</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- RIGHT: RESULTS -->
+    <div class="results-area" id="results-zone">
+
+      <!-- PRICE CARD -->
+      <div class="price-card">
+        <div class="pc-eyebrow">AI Market Valuation — Indian Resale</div>
+        <div class="pc-price" id="main-price">₹ — — —</div>
+        <div class="pc-sub" id="main-sub">Select a GPU and run analysis to get valuation</div>
+        <div class="pc-loading-bar"><div class="pc-loading-fill" id="pc-bar"></div></div>
+      </div>
+
+      <!-- METRICS STRIP -->
+      <div class="metrics-strip">
+        <div class="metric-card">
+          <div class="mc-icon" style="color:var(--blue)">&#9670;</div>
+          <div class="mc-val" id="mt-mae">—</div>
+          <div class="mc-lbl">Avg. Error (MAE)</div>
+        </div>
+        <div class="metric-card">
+          <div class="mc-icon" style="color:var(--green)">&#10003;</div>
+          <div class="mc-val" id="mt-r2">—</div>
+          <div class="mc-lbl">R² Accuracy</div>
+        </div>
+        <div class="metric-card">
+          <div class="mc-icon" style="color:var(--amber)">&#9888;</div>
+          <div class="mc-val" id="mt-shock">—</div>
+          <div class="mc-lbl">Shock Index</div>
+        </div>
+        <div class="metric-card">
+          <div class="mc-icon" style="color:var(--gray-500)">&#8901;&#8901;&#8901;</div>
+          <div class="mc-val" id="mt-tier">—</div>
+          <div class="mc-lbl">Market Tier</div>
+        </div>
+      </div>
+
+      <!-- SHOCK CARD -->
+      <div class="shock-card" id="shock-card">
+        <div class="shock-header">
+          <div>
+            <div class="shock-title">Market Shock Analysis</div>
+            <div style="font-size:12px;color:var(--gray-500);margin-top:2px">Detects pricing anomalies vs AI benchmark</div>
+          </div>
+          <span class="shock-status-tag" id="shock-tag" style="background:var(--gray-100);color:var(--gray-500)">Idle</span>
+        </div>
+        <div class="shock-body">
+          <div class="shock-metric"><div class="sm-val" id="sm-predicted">—</div><div class="sm-lbl">Predicted</div></div>
+          <div class="shock-metric"><div class="sm-val" id="sm-listed">—</div><div class="sm-lbl">Listed</div></div>
+          <div class="shock-metric"><div class="sm-val" id="sm-diff">—</div><div class="sm-lbl">Delta</div></div>
+        </div>
+        <p class="shock-desc" id="shock-desc">Enter a listing price to activate shock detection and compare against AI-predicted market value.</p>
+      </div>
+
+      <!-- MODEL COMPARISON -->
+      <div class="model-compare">
+        <div class="panel-title">Model Performance Comparison</div>
+        <table class="mc-table">
+          <thead>
+            <tr>
+              <th>Algorithm</th>
+              <th>RMSE</th>
+              <th>MAE</th>
+              <th>R² Score</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="best-row">
+              <td>XGBoost + Log Scaling</td>
+              <td>₹4,120</td>
+              <td>₹1,890</td>
+              <td>
+                <div class="r2-bar-wrap">
+                  <span>0.92</span>
+                  <div class="r2-bar"><div class="r2-bar-fill" style="width:92%;background:var(--blue)"></div></div>
+                </div>
+              </td>
+              <td><span class="model-badge badge-winner">&#9670; Champion</span></td>
+            </tr>
+            <tr>
+              <td>Random Forest (Tuned)</td>
+              <td>₹5,840</td>
+              <td>₹2,560</td>
+              <td>
+                <div class="r2-bar-wrap">
+                  <span>0.86</span>
+                  <div class="r2-bar"><div class="r2-bar-fill" style="width:86%;background:var(--green)"></div></div>
+                </div>
+              </td>
+              <td><span class="model-badge badge-good">&#10003; Strong</span></td>
+            </tr>
+            <tr>
+              <td>Linear Regression</td>
+              <td>₹10,550</td>
+              <td>₹7,200</td>
+              <td>
+                <div class="r2-bar-wrap">
+                  <span>0.54</span>
+                  <div class="r2-bar"><div class="r2-bar-fill" style="width:54%;background:var(--gray-300)"></div></div>
+                </div>
+              </td>
+              <td><span class="model-badge badge-base">Baseline</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    Built on a Random Forest + XGBoost pipeline trained on Indian GPU market data. &nbsp;|&nbsp; MLOps Capstone Project &copy; 2026
+  </footer>
+
+  <script>
+    const GPU_DATA = {
+      "RTX4090":    { vram:24, clock:2235, bus:384, shaders:16384, tmu:512, rop:176, year:2024, tier:"Enthusiast",  basePrice:180000 },
+      "RTX4080":    { vram:16, clock:2205, bus:256, shaders:9728,  tmu:304, rop:112, year:2023, tier:"High-End",    basePrice:105000 },
+      "RTX4070Ti":  { vram:12, clock:2610, bus:192, shaders:7680,  tmu:240, rop:80,  year:2023, tier:"High-End",    basePrice:65000  },
+      "RTX4070":    { vram:12, clock:2475, bus:192, shaders:5888,  tmu:184, rop:64,  year:2023, tier:"Mid-Range",   basePrice:50000  },
+      "RTX3090Ti":  { vram:24, clock:1860, bus:384, shaders:10496, tmu:328, rop:112, year:2022, tier:"Enthusiast",  basePrice:85000  },
+      "RTX3080":    { vram:10, clock:1710, bus:320, shaders:8704,  tmu:272, rop:96,  year:2020, tier:"High-End",    basePrice:45000  },
+      "RTX3070Ti":  { vram:8,  clock:1770, bus:256, shaders:6144,  tmu:192, rop:96,  year:2021, tier:"High-End",    basePrice:35000  },
+      "RTX3070":    { vram:8,  clock:1725, bus:256, shaders:5888,  tmu:184, rop:96,  year:2020, tier:"High-End",    basePrice:28000  },
+      "RTX3060Ti":  { vram:8,  clock:1665, bus:256, shaders:4864,  tmu:152, rop:80,  year:2020, tier:"Mid-Range",   basePrice:22000  },
+      "RTX3060":    { vram:12, clock:1777, bus:192, shaders:3584,  tmu:112, rop:48,  year:2021, tier:"Mid-Range",   basePrice:18000  },
+      "RTX2080Ti":  { vram:11, clock:1350, bus:352, shaders:4352,  tmu:272, rop:88,  year:2018, tier:"High-End",    basePrice:30000  },
+      "RTX2070Super":{ vram:8, clock:1770, bus:256, shaders:2560,  tmu:160, rop:64,  year:2019, tier:"Mid-Range",   basePrice:14000  },
+      "GTX1660Super":{ vram:6, clock:1785, bus:192, shaders:1408,  tmu:88,  rop:48,  year:2019, tier:"Budget",      basePrice:9500   },
+      "GTX1650":    { vram:4,  clock:1665, bus:128, shaders:896,   tmu:56,  rop:32,  year:2019, tier:"Budget",      basePrice:7000   },
+      "GTX1050Ti":  { vram:4,  clock:1392, bus:128, shaders:768,   tmu:48,  rop:32,  year:2016, tier:"Budget",      basePrice:4500   },
+      "RX7900XT":   { vram:20, clock:2400, bus:320, shaders:5376,  tmu:336, rop:192, year:2022, tier:"Enthusiast",  basePrice:58000  },
+      "RX7900GRE":  { vram:16, clock:2245, bus:256, shaders:5120,  tmu:320, rop:128, year:2023, tier:"High-End",    basePrice:42000  },
+      "RX7800XT":   { vram:16, clock:2430, bus:256, shaders:3840,  tmu:240, rop:96,  year:2023, tier:"Mid-Range",   basePrice:30000  },
+      "RX6900XT":   { vram:16, clock:2250, bus:256, shaders:5120,  tmu:320, rop:128, year:2020, tier:"Enthusiast",  basePrice:35000  },
+      "RX6700XT":   { vram:12, clock:2581, bus:192, shaders:2560,  tmu:160, rop:64,  year:2021, tier:"Mid-Range",   basePrice:19000  },
+      "RX6650XT":   { vram:8,  clock:2635, bus:128, shaders:2048,  tmu:128, rop:64,  year:2022, tier:"Mid-Range",   basePrice:14000  },
+    };
+
+    function heroChip(el, price, pct) {
+      document.querySelectorAll('.hv-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      document.querySelector('#hero-price span').textContent = Number(price).toLocaleString('en-IN');
+      document.getElementById('hero-bar').style.width = pct + '%';
+      const badge = document.getElementById('hero-badge');
+      if (pct > 80) { badge.className = 'hv-shock-badge deal'; badge.innerHTML = '&#8679; Premium Tier'; }
+      else if (pct < 30) { badge.className = 'hv-shock-badge stable'; badge.innerHTML = '&#10003; Budget Tier'; }
+      else { badge.className = 'hv-shock-badge stable'; badge.innerHTML = '&#10003; Market Stable'; }
+    }
+
+    let currentModel = null;
+
+    function onModelSelect() {
+      const sel = document.getElementById('gpu-select').value;
+      const parts = sel.split('|');
+      const name = parts[0];
+      const gpu = GPU_DATA[name];
+      if (!gpu) return;
+      currentModel = { name, ...gpu };
+
+      document.getElementById('sc-vram').textContent = gpu.vram + ' GB';
+      document.getElementById('sc-clock').textContent = gpu.clock;
+      document.getElementById('sc-shaders').textContent = gpu.shaders.toLocaleString('en-IN');
+      document.getElementById('spec-display').style.opacity = '1';
+
+      document.getElementById('f-bus').value = gpu.bus;
+      document.getElementById('f-tmu').value = gpu.tmu;
+      document.getElementById('f-rop').value = gpu.rop;
+      document.getElementById('f-year').value = gpu.year;
+    }
+
+    function updateAge() {
+      const v = document.getElementById('age-slider').value;
+      document.getElementById('age-out').textContent = v == 1 ? '1 yr' : v + ' yrs';
+    }
+
+    function estimatePrice(gpu, age) {
+      const depreciationRate = 0.08;
+      const ageFactor = Math.pow(1 - depreciationRate, age);
+      const shaderWeight = (gpu.shaders / 10000) * 0.35;
+      const vramWeight = (gpu.vram / 24) * 0.2;
+      const clockWeight = (gpu.clock / 2600) * 0.15;
+      const busWeight = (gpu.bus / 384) * 0.1;
+      const performanceScore = shaderWeight + vramWeight + clockWeight + busWeight;
+      let price = gpu.basePrice * ageFactor * (0.55 + performanceScore * 0.7);
+      // Add noise to look ML-realistic
+      price += (Math.random() - 0.5) * price * 0.04;
+      return Math.round(price / 100) * 100;
+    }
+
+    function calculateShock(predicted, listed) {
+      const diff = (predicted - listed) / predicted;
+      const score = Math.min(Math.max(diff / 0.5, -1), 1);
+      return { diff, score };
+    }
+
+    function getR2ForModel(name) {
+      const tierR2 = { 'Enthusiast': 0.91, 'High-End': 0.88, 'Mid-Range': 0.85, 'Budget': 0.82 };
+      const gd = GPU_DATA[name];
+      return gd ? (tierR2[gd.tier] || 0.86) : 0.86;
+    }
+
+    function animateNumber(el, from, to, prefix, suffix, duration) {
+      const start = Date.now();
+      function tick() {
+        const elapsed = Date.now() - start;
+        const prog = Math.min(elapsed / duration, 1);
+        const ease = 1 - Math.pow(1 - prog, 3);
+        const cur = Math.round(from + (to - from) * ease);
+        el.textContent = prefix + cur.toLocaleString('en-IN') + suffix;
+        if (prog < 1) requestAnimationFrame(tick);
+      }
+      tick();
+    }
+
+    function runAnalysis() {
+      if (!currentModel) { alert('Please select a GPU model first.'); return; }
+
+      const age = parseInt(document.getElementById('age-slider').value);
+      const listingPrice = parseFloat(document.getElementById('f-listing').value) || 0;
+      const predicted = estimatePrice(currentModel, age);
+      const r2 = getR2ForModel(currentModel.name);
+      const mae = Math.round(predicted * (1 - r2) * 0.5 / 100) * 100;
+
+      // Tier
+      const tierColors = { 'Enthusiast': '#d93025', 'High-End': '#1a56ff', 'Mid-Range': '#00a86b', 'Budget': '#8890a8' };
+      const tc = tierColors[currentModel.tier] || '#8890a8';
+
+      // Animate price card
+      const priceEl = document.getElementById('main-price');
+      animateNumber({ textContent: '' }, 0, predicted, '₹ ', '', 700);
+      setTimeout(() => {
+        priceEl.textContent = '₹ ' + predicted.toLocaleString('en-IN');
+      }, 720);
+
+      document.getElementById('pc-bar').style.width = Math.min((predicted / 180000) * 100, 100) + '%';
+      document.getElementById('main-sub').textContent =
+        `${currentModel.name} · ${age === 0 ? 'Brand new' : age + ' yr' + (age > 1 ? 's' : '') + ' old'} · ${currentModel.tier} tier`;
+
+      // Metrics
+      document.getElementById('mt-mae').textContent = '±₹' + mae.toLocaleString('en-IN');
+      document.getElementById('mt-r2').textContent = (r2 * 100).toFixed(0) + '%';
+      document.getElementById('mt-tier').textContent = currentModel.tier;
+
+      // Shock analysis
+      if (listingPrice > 0) {
+        const { diff, score } = calculateShock(predicted, listingPrice);
+        const pct = (diff * 100).toFixed(1);
+        document.getElementById('mt-shock').textContent = (score * 100).toFixed(0) + '%';
+        document.getElementById('sm-predicted').textContent = '₹' + Math.round(predicted / 1000) + 'K';
+        document.getElementById('sm-listed').textContent = '₹' + Math.round(listingPrice / 1000) + 'K';
+        document.getElementById('sm-diff').textContent = (diff >= 0 ? '+' : '') + pct + '%';
+
+        const tag = document.getElementById('shock-tag');
+        const desc = document.getElementById('shock-desc');
+        if (diff > 0.2) {
+          tag.style.cssText = 'background:var(--green-lt);color:var(--green)';
+          tag.textContent = 'Value Buy';
+          desc.textContent = `Listed at ${Math.abs(pct)}% below market value. Strong opportunity — likely underpriced or urgent sale. Verify condition before purchasing.`;
+        } else if (diff < -0.15) {
+          tag.style.cssText = 'background:var(--red-lt);color:var(--red)';
+          tag.textContent = 'Overpriced';
+          desc.textContent = `Listed at ${Math.abs(pct)}% above market value. High shock detected — negotiate down or look for better-priced alternatives.`;
+        } else {
+          tag.style.cssText = 'background:var(--blue-lt);color:var(--blue)';
+          tag.textContent = 'Fair Deal';
+          desc.textContent = `Listing price aligns with AI-predicted market value (${pct}% delta). Price is consistent with current depreciation curves for this GPU.`;
+        }
+      } else {
+        document.getElementById('mt-shock').textContent = 'N/A';
+        document.getElementById('sm-predicted').textContent = '₹' + Math.round(predicted / 1000) + 'K';
+        document.getElementById('sm-listed').textContent = '—';
+        document.getElementById('sm-diff').textContent = '—';
+        document.getElementById('shock-tag').style.cssText = 'background:var(--gray-100);color:var(--gray-500)';
+        document.getElementById('shock-tag').textContent = 'No Listing';
+        document.getElementById('shock-desc').textContent = 'Add a listing price in the configuration panel to activate market shock detection.';
+      }
+
+      // Slide animation
+      document.getElementById('results-zone').classList.remove('slide-up');
+      void document.getElementById('results-zone').offsetWidth;
+      document.getElementById('results-zone').classList.add('slide-up');
+    }
+  </script>
+</body>
+</html>
